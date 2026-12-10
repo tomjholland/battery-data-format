@@ -1243,6 +1243,21 @@ def test_sidecar_from_a_newer_bdf_says_to_upgrade(tmp_path: Path) -> None:
         io.read(p)
 
 
+def test_battinfo_refused_in_a_sidecar_from_a_newer_bdf_says_to_upgrade(tmp_path: Path) -> None:
+    """A sidecar that claims a newer bdf_version and whose BattINFO values are refused
+    raises with an upgrade instruction beside the refused values."""
+    df = pl.DataFrame({"Test Time / s": [0.0], "Voltage / V": [3.7], "Current / A": [0.1]})
+    p = tmp_path / "data.bdf.csv"
+    io.save(df, p)
+    p.with_suffix(".metadata.json").write_text(
+        json.dumps({"battinfo_test": {"test": {"started_at": "not-an-int"}}, "bdf": {"bdf_version": "99.0.0"}}),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(BDFMetadataError, match="(?s)refuses.*written by bdf 99.0.0.*Upgrade"):
+        io.read(p)
+
+
 def test_sidecar_with_a_malformed_claimed_version_still_wraps(tmp_path: Path) -> None:
     """An unparseable claimed version never crashes the error path; the generic
     BDFMetadataError wrap raises instead."""

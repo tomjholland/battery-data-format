@@ -30,6 +30,7 @@ frozen and hashable and ``PLUGINS.metadata_parsers`` can be a ``frozenset``.
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 import warnings
@@ -232,7 +233,8 @@ def _stage(document: dict, path: tuple[str, ...], value: Any) -> None:
     node = document
     for name in path[:-1]:
         node = node.setdefault(name, {})
-    node[path[-1]] = value
+    # A copy, so that the staged value shares no dict or list with ``raw`` or with another target.
+    node[path[-1]] = copy.deepcopy(value)
 
 
 def _maybe_warn_naive(value: Any, normalization: Normalization, *, tz: str) -> None:
@@ -363,6 +365,19 @@ def _version_tuple(text: object) -> tuple[int, ...] | None:
     """
     match = re.match(r"(\d+)\.(\d+)\.(\d+)", str(text))
     return tuple(int(part) for part in match.groups()) if match else None
+
+
+def _written_by_newer_bdf(claimed: object) -> bool:
+    """Return True where ``claimed`` is a bdf version newer than the installed package.
+
+    A version that does not parse is not newer, so a malformed claim never
+    raises inside an error path.
+    """
+    import bdf
+
+    claimed_tuple = _version_tuple(claimed)
+    current_tuple = _version_tuple(bdf.__version__)
+    return bool(claimed_tuple and current_tuple and claimed_tuple > current_tuple)
 
 
 class MetadataParser(BaseModel):
@@ -600,7 +615,8 @@ class JsonSidecarParser(MetadataParser):
             return Metadata()
         data = _load_json_object(sidecar)
 
-        document: dict[str, Any] = {"raw": data}
+        # A deep copy, so that editing a staged value never changes ``raw``.
+        document: dict[str, Any] = {"raw": copy.deepcopy(data)}
         for target, rule in self.rules:
             matched = rule.extract(data)
             if matched is None:
@@ -695,9 +711,7 @@ class BdfSidecarParser(MetadataParser):
 
             bdf_block = data.get("bdf")
             claimed = bdf_block.get("bdf_version") if isinstance(bdf_block, dict) else None
-            claimed_tuple = _version_tuple(claimed)
-            current_tuple = _version_tuple(bdf.__version__)
-            if claimed_tuple and current_tuple and claimed_tuple > current_tuple:
+            if _written_by_newer_bdf(claimed):
                 raise BDFMetadataError(
                     f"metadata sidecar {sidecar} was written by bdf {claimed}; this is bdf "
                     f"{bdf.__version__}. Upgrade batterydf to read it."

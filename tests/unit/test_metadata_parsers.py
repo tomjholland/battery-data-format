@@ -167,6 +167,20 @@ def test_a_rule_set_whose_targets_cannot_all_be_staged_fails_when_it_is_built(
         JsonSidecarParser(rules=rules)
 
 
+def test_a_staged_value_shares_nothing_with_raw(tmp_path: Path) -> None:
+    """Editing a nested value that a rule staged leaves ``raw`` unchanged."""
+    data = tmp_path / "cell.csv"
+    (tmp_path / "cell.json").write_text(json.dumps({"conformance": {"standard": "IEC 62660"}}))
+    parser = JsonSidecarParser(
+        rules={("battinfo_test", "test", "conformance"): JsonRule(candidates=(("conformance",),))}
+    )
+
+    meta = parser.parse(data)
+    meta.battinfo_test["test"]["conformance"]["standard"] = "edited"
+
+    assert meta.raw == {"conformance": {"standard": "IEC 62660"}}
+
+
 def test_a_field_named_like_a_model_attribute_extends_the_path() -> None:
     """A field named ``kind`` is a path name like any other name."""
 

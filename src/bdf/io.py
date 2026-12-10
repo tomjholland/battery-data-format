@@ -15,7 +15,7 @@ from bdf._time_scale import detect_scale_mismatch
 from bdf.battinfo import _battinfo_version
 from bdf.file_utils import open_compressed, strip_compression_suffix
 from bdf.metadata import Metadata
-from bdf.metadata_parsers import BdfSidecarParser
+from bdf.metadata_parsers import BdfSidecarParser, _written_by_newer_bdf
 from bdf.normalization import DayMonthOrder
 from bdf.plugins import PLUGINS, Plugin, detect
 from bdf.spec import COLUMN_ONTOLOGY, ONTOLOGY_SOURCE, ColumnOntology
@@ -106,6 +106,11 @@ def _check_battinfo(
     lines = metadata.check()
     if lines:
         msg = refused.format(where=where, version=version) + "\n  " + "\n  ".join(lines)
+        claimed = metadata.bdf.bdf_version
+        if _written_by_newer_bdf(claimed):
+            import bdf
+
+            msg += f"\nThe metadata was written by bdf {claimed}; this is bdf {bdf.__version__}. Upgrade batterydf to read it."
         if strict:
             raise BDFMetadataError(msg)
         warnings.warn(msg, BDFMetadataWarning, stacklevel=stacklevel + 1)
