@@ -78,7 +78,7 @@ class BattinfoSchema:
             docs: Each document's path under ``schemas/`` (``/`` separators) and its parsed JSON.
                 The set keeps each document without its ``$schema``, so that a ``$ref``
                 into another document keeps bdf's validator.
-            version: The BattINFO version of the documents, such as ``"0.8.0rc2"``.
+            version: The BattINFO version of the documents, such as ``"0.8.2"``.
 
         Raises:
             ValueError: If a document has no string ``$id``.
@@ -113,7 +113,7 @@ class BattinfoSchema:
         """Load BattINFO schema ``version`` from the bundle, the cache, or upstream, as a new set.
 
         Args:
-            version: The BattINFO version, such as ``"0.8.0rc2"``.
+            version: The BattINFO version, such as ``"0.8.2"``.
             refresh: If True, fetch the schemas again.
 
         Raises:
@@ -246,7 +246,7 @@ BATTINFO_SOURCE: DefinitionSource[BattinfoSchema] = DefinitionSource(
     tag_prefix="v",
     download=_download_battinfo,
     open=_open_battinfo,
-    # BattINFO publishes only pre-releases, so it has no latest version: a version is always named.
+    # bdf does not ask BattINFO for its latest release: a version is always named.
 )
 
 

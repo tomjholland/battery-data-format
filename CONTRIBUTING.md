@@ -101,14 +101,13 @@ build the docs.
 
 [BattINFO](https://github.com/BIG-MAP/BattINFO) is the source of truth for the
 JSON schema documents under `src/bdf/data/battinfo/`. The bundle is one
-BattINFO schema: `VERSION` names its version (for example `0.8.0rc2`), and
+BattINFO schema: `VERSION` names its version (for example `0.8.2`), and
 `schemas/` holds the six entity documents and every document that their
-`$ref`s reach (nine for `0.8.0rc2`).
+`$ref`s reach (nine for `0.8.2`).
 
 - To change a schema, open a PR on the **BattINFO repo**, not here.
 - To move the bundle to another BattINFO schema version, run `uv run bdf-update-battinfo VERSION`
-  and commit the result. The command needs a version, because BattINFO
-  publishes only pre-releases and so has no latest version. It fetches the
+  and commit the result. The command needs a version. It fetches the
   documents at the tag `vVERSION`, checks each against the JSON Schema metaschema,
   and writes `VERSION` and `schemas/`. Review
   the diff: the shipped plugins' metadata rules must still name paths that the

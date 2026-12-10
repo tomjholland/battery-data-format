@@ -111,7 +111,7 @@ def test_the_update_command_needs_a_version(monkeypatch: pytest.MonkeyPatch) -> 
     # No version argument.
     monkeypatch.setattr(sys, "argv", ["bdf-update-battinfo"])
 
-    # BattINFO publishes only pre-releases, so there is no latest BattINFO schema to default to: the
+    # bdf does not ask BattINFO for its latest release, so there is no version to default to: the
     # version is a required argument, and the command stops with a usage error...
     with pytest.raises(SystemExit) as info:
         _update_snapshot_cli()

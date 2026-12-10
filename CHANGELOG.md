@@ -24,7 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and 
 - An explicit `null` that bdf 0.2.0 wrote for a field with a factory default (for example `expires_at` set to `None`) is refused by the schema.
 - `validate=False` on `read`, `scan`, `save`, `normalize`, `TableNormalizer.normalize` and `TableParser.read` checks nothing, where it used to warn: no column check, no time-scale check, and no BattINFO check. Pass `strict=False` for the old behaviour: check, and warn instead of raising.
 - `jsonschema>=4.23` and `referencing>=0.35` are new dependencies.
-- `bdf-update-battinfo VERSION` replaces `scripts/update_battinfo.py`. It needs a version, because BattINFO publishes no final release.
+- `bdf-update-battinfo VERSION` replaces `scripts/update_battinfo.py`. It needs a version.
 - `BDF_NORMALIZER` holds no labels itself: it maps the labels of the ontology that each call uses, then the synonyms that `extend` adds, and it stays the BDF normalizer through a JSON round trip. So a file that states an older release keeps a column that the bundled release has no field for. Iterate `BDF_NORMALIZER.for_ontology(ontology)` for the labels.
 
 ### Added
@@ -40,7 +40,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and 
 - The `bdf-update-battinfo VERSION` command, which writes a BattINFO schema into the bundle.
 - `BDFMetadataWarning`, exported from `bdf`.
 - `strict=` on `read`, `scan`, `save`, `normalize`, `TableNormalizer.normalize` and `TableParser.read`. With `validate=True`, `strict=True` (the default) raises when a check fails, and `strict=False` warns and goes on.
-- The bundled BattINFO schema is version `0.8.0rc2`: `src/bdf/data/battinfo/VERSION` names it, in place of the BattINFO commit.
+- The bundled BattINFO schema is version `0.8.2`, its latest release: `src/bdf/data/battinfo/VERSION` names it, in place of the BattINFO commit. Under 0.8.2, a table group in `battinfo_dataset` lists its tables under `tables`, not `table`.
 
 ## [0.2.0] - 2026-11-03
 ### Breaking
