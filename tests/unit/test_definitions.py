@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import stat
+import sys
 from pathlib import Path
 
 import pytest
@@ -149,6 +150,7 @@ def test_write_replaces_the_old_files(fake: FakeSource) -> None:
     assert sorted(p.name for p in fake.bundle.iterdir()) == ["VERSION", "data.txt"]
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no POSIX permission bits")
 def test_write_makes_a_directory_others_can_read(fake: FakeSource, tmp_path: Path) -> None:
     old_umask = os.umask(0o022)
     try:
