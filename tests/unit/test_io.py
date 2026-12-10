@@ -747,7 +747,7 @@ def test_read_mismatch_raises_by_default(tmp_path: Path) -> None:
         read(path)
 
 
-def test_read_mismatch_warns_when_validate_false(tmp_path: Path) -> None:
+def test_read_mismatch_warns_when_strict_false(tmp_path: Path) -> None:
     path = _write_bdf_csv_with_ms_test_time(tmp_path)
     with pytest.warns(UserWarning, match="appear to be milliseconds"):
         df, meta = read(path, strict=False)
